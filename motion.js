@@ -90,13 +90,15 @@
   const done = () => root.classList.remove('m');
   if (reduce || !window.gsap || !window.ScrollTrigger) { done(); return; }
   gsap.registerPlugin(ScrollTrigger);
+  gsap.ticker.lagSmoothing(0); // follow real time: a slow or backgrounded tab never leaves text half-animated
   root.classList.add('js');
   const E = 'power3.out';
 
   /* Load sequence */
   const tl = gsap.timeline({ defaults: { ease: E }, onStart: done });
   const lines = document.querySelectorAll('[data-intro-lines] .ln > span');
-  if (lines.length) tl.fromTo(lines, { yPercent: 112 }, { yPercent: 0, duration: 1.05, stagger: .09 }, .1);
+  // y:0 on both ends discards the CSS pre-hide offset, so lines always land fully visible
+  if (lines.length) tl.fromTo(lines, { y: 0, yPercent: 112 }, { y: 0, yPercent: 0, duration: 1.05, stagger: .09 }, .1);
   document.querySelectorAll('[data-unveil]').forEach(f => {
     tl.fromTo(f, { clipPath: 'inset(100% 0% 0% 0% round var(--unveil-r, 24px))' },
       { clipPath: 'inset(0% 0% 0% 0% round var(--unveil-r, 24px))', duration: 1.5, ease: 'power4.inOut', clearProps: 'clipPath' }, 0);
@@ -105,6 +107,11 @@
   const intro = document.querySelectorAll('[data-intro]');
   if (intro.length) tl.fromTo(intro, { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: .9, stagger: .08 }, .4);
   if (!tl.getChildren().length) done();
+  // Safety net: whatever happens with frames, the hero is complete after 2.6s
+  setTimeout(() => { tl.progress(1); done(); }, 2600);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && tl.progress() < 1) tl.progress(1); });
+
+  addEventListener('load', () => ScrollTrigger.refresh()); // recalc after images/fonts change the layout
 
   /* Scroll reveals */
   gsap.utils.toArray('.reveal').forEach(el => gsap.from(el, {
