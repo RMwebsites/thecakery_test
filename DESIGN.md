@@ -27,3 +27,11 @@ Photo-first cards, soft generous radii, one warm accent, pill controls, single s
 - Scroll: fade + 28px rise once; groups cascade at 90ms; gentle parallax ≤ 8%; scroll-lit words where marked.
 - Hover: image zoom ≤ 1.05, ≤ 4px lift, underline draws.
 - No bounce, no spin, no scroll-jacking. Fully disabled under `prefers-reduced-motion` (add `?motion` to the URL to preview anyway). The page is complete if GSAP fails to load.
+
+
+## v3 (dez 2026) — current
+- **Palette:** Dark chocolate #2B140C · cherry #E3173E · white. No beige, cream or pastel backgrounds.
+- **Typography:** Abril Fatface + DM Sans.
+- **Slogan policy:** only the client's own words from Instagram. None → their bio line "Bolos por encomenda" as a plain descriptor.
+- Section titles are plain labels (Áreas, Como funciona, Horário & morada) — no invented taglines.
+- Motion unchanged: calm GSAP reveals, no bounce/spin, off under reduced motion (`?motion` to preview).
