@@ -1,0 +1,29 @@
+---
+name: The Cakery — Bolos de família — design system
+based_on: Airbnb DESIGN.md (https://getdesign.md/airbnb/design-md)
+colors:
+  choc: #5A3528 (chocolate — primary)
+  choc-active: #43271D
+  pink: #E8A5A8
+  pink-soft: #FBE6E3
+  blush: #F6D3D1
+  canvas: #FFF8F5
+  ink: #3A2620
+typography: DM Serif Display (italics) + DM Sans
+---
+
+## Concept
+**A vitrine** — arched hero photo, a Fatia/Bolo inteiro switch with a sliding pill that swaps every price with a soft number transition, 'bolo da semana' band, brunch duo, the family trio. Live open/closed status; footer notes it's ready for thecakery.pt.
+
+## Kept from Airbnb
+Photo-first cards, soft generous radii, one warm accent, pill controls, single soft shadow.
+
+## Changed
+- Palette taken from the client's own brand/Instagram, accent checked for WCAG AA with white text.
+- Font substitutes chosen for the client's tone (open-source, Google Fonts).
+
+## Motion (shared `motion.js`, GSAP 3 + ScrollTrigger)
+- Load: headline lines rise from a mask (1.05s, power3.out, 90ms stagger); hero photo un-clips from the bottom while settling 1.16→1; intro items fade up 22px.
+- Scroll: fade + 28px rise once; groups cascade at 90ms; gentle parallax ≤ 8%; scroll-lit words where marked.
+- Hover: image zoom ≤ 1.05, ≤ 4px lift, underline draws.
+- No bounce, no spin, no scroll-jacking. Fully disabled under `prefers-reduced-motion` (add `?motion` to the URL to preview anyway). The page is complete if GSAP fails to load.
