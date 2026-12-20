@@ -35,3 +35,9 @@ Photo-first cards, soft generous radii, one warm accent, pill controls, single s
 - **Slogan policy:** only the client's own words from Instagram. None → their bio line "Bolos por encomenda" as a plain descriptor.
 - Section titles are plain labels (Áreas, Como funciona, Horário & morada) — no invented taglines.
 - Motion unchanged: calm GSAP reveals, no bounce/spin, off under reduced motion (`?motion` to preview).
+
+## v4 (20 dez 2026) — Instagram colours, current
+- **Palette (from @thecakery_pt):** porcelain cobalt #064A95 (logo + highlight) / navy #04294F · red #C8102E (their Christmas bows) · porcelain light blue #B8D6FD on dark · white. Replaces chocolate + cherry.
+- Typography, layout and slogan policy unchanged from v3.
+- **SEO (googleopt):** canonical, Open Graph complete, JSON-LD (only confirmed facts), `sitemap.xml`, `robots.txt`, width/height on every image. `noindex` is ON while the client hasn't approved the prototype — remove it at launch.
+- **60fps:** no backdrop blur on sticky/fixed bars; motion.js v6 (rAF nav, diffed word reveal, force3D, scrub .4 parallax, layers released after reveals).

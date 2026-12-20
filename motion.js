@@ -20,14 +20,20 @@
   /* Nav: hairline after scrolling, hides on scroll down, returns on scroll up */
   const nav = document.querySelector('[data-nav]');
   if (nav) {
-    let last = scrollY;
-    addEventListener('scroll', () => {
-      const y = scrollY;
-      nav.classList.toggle('scrolled', y > 10);
-      if (y > 640 && y > last + 4) nav.classList.add('hide');
-      if (y < last - 4 || y < 640) nav.classList.remove('hide');
+    // Read scroll once per frame (rAF) and touch the DOM only when a state actually changes
+    let last = scrollY, ticking = false, scrolled = null, hidden = false;
+    const update = () => {
+      ticking = false;
+      const y = scrollY, s = y > 10;
+      if (s !== scrolled) { scrolled = s; nav.classList.toggle('scrolled', s); }
+      let h = hidden;
+      if (y > 640 && y > last + 4) h = true;
+      if (y < last - 4 || y < 640) h = false;
+      if (h !== hidden) { hidden = h; nav.classList.toggle('hide', h); }
       last = y;
-    }, { passive: true });
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
   }
 
   /* Tabs (works without GSAP) */
@@ -91,6 +97,10 @@
   if (reduce || !window.gsap || !window.ScrollTrigger) { done(); return; }
   gsap.registerPlugin(ScrollTrigger);
   gsap.ticker.lagSmoothing(0); // follow real time: a slow or backgrounded tab never leaves text half-animated
+  // 60fps: every tween runs on the GPU compositor (translate3d), and the mobile URL bar
+  // showing/hiding does not trigger a full ScrollTrigger re-measure mid-scroll
+  gsap.config({ force3D: true });
+  ScrollTrigger.config({ ignoreMobileResize: true });
   root.classList.add('js');
   const E = 'power3.out';
 
@@ -114,22 +124,29 @@
   addEventListener('load', () => ScrollTrigger.refresh()); // recalc after images/fonts change the layout
 
   /* Scroll reveals */
+  // clearProps hands the element back to CSS when done, so finished reveals stop holding a GPU layer
   gsap.utils.toArray('.reveal').forEach(el => gsap.from(el, {
-    y: 28, opacity: 0, duration: 1, ease: E, scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
+    y: 28, opacity: 0, duration: 1, ease: E, clearProps: 'transform', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
   gsap.utils.toArray('[data-stagger]').forEach(g => gsap.from(g.children, {
-    y: 34, opacity: 0, duration: 1, stagger: .09, ease: E, scrollTrigger: { trigger: g, start: 'top 86%', once: true } }));
+    y: 34, opacity: 0, duration: 1, stagger: .09, ease: E, clearProps: 'transform', scrollTrigger: { trigger: g, start: 'top 86%', once: true } }));
 
   /* Words light up with scroll */
   wordGroups.forEach(({ el, words }) => ScrollTrigger.create({
     trigger: el, start: 'top 82%', end: 'bottom 48%', scrub: true,
-    onUpdate: s => { const n = Math.round(s.progress * words.length); words.forEach((w, i) => w.classList.toggle('on', i < n)); }
+    // only the words that crossed the threshold since the last frame are touched
+    onUpdate: (() => { let lit = 0; return s => {
+      const n = Math.round(s.progress * words.length); if (n === lit) return;
+      for (let i = Math.min(n, lit); i < Math.max(n, lit); i++) words[i].classList.toggle('on', i < n);
+      lit = n; }; })()
   }));
 
   /* Parallax */
   gsap.utils.toArray('[data-parallax]').forEach(el => {
     const amt = parseFloat(el.dataset.parallax) || 6;
+    el.style.willChange = 'transform';
+    // scrub .4: the drift eases toward the scroll position instead of stepping with every wheel tick
     gsap.fromTo(el, { yPercent: -amt / 2 }, { yPercent: amt / 2, ease: 'none',
-      scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+      scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: .4 } });
   });
 
   /* SVG path drawing */
